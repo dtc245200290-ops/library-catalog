@@ -57,4 +57,15 @@ Example request:
 
 The initial response has status `Pending`. The worker changes it to `Reserved` when a copy is available or `Rejected` otherwise. Reservation is idempotent under duplicate RabbitMQ delivery, and the available-copy decrement is atomic in PostgreSQL.
 
+To mark a reserved copy as borrowed, then returned:
+
+```http
+PATCH /reservations/{id}/status
+Content-Type: application/json
+
+{ "status": "Borrowed" }
+```
+
+Send the same request with `"Returned"` after the book is returned. Only the transitions `Reserved -> Borrowed -> Returned` are accepted; returning a book restores its available-copy count.
+
 Two demonstration users (IDs 1 and 2) and three sample books are seeded at database creation.

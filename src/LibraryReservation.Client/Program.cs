@@ -12,6 +12,7 @@ while (true)
         2. Create reservation
         3. Check reservation
         4. List user reservations
+        5. Update reservation status
         0. Exit
         """);
     Console.Write("Select: ");
@@ -32,6 +33,9 @@ while (true)
             case "4":
                 Console.Write("User id: ");
                 await GetAndPrintResponseAsync(http, $"users/{Console.ReadLine()}/reservations");
+                break;
+            case "5":
+                await UpdateReservationStatusAsync(http);
                 break;
             case "0":
                 return;
@@ -73,6 +77,34 @@ static async Task CreateReservationAsync(HttpClient http)
     }
 
     using var response = await http.PostAsJsonAsync("reservations", new { bookId, userId });
+    await PrintResponseAsync(response);
+}
+
+static async Task UpdateReservationStatusAsync(HttpClient http)
+{
+    Console.Write("Reservation id (GUID): ");
+    var id = Console.ReadLine();
+    if (!Guid.TryParse(id, out _))
+    {
+        Console.WriteLine("Invalid reservation id.");
+        return;
+    }
+
+    Console.Write("New status (Borrowed/Returned): ");
+    var status = Console.ReadLine()?.Trim().ToLowerInvariant() switch
+    {
+        "borrowed" => "Borrowed",
+        "returned" => "Returned",
+        _ => null
+    };
+    if (status is null)
+    {
+        Console.WriteLine("Status must be Borrowed or Returned.");
+        return;
+    }
+
+    using var response = await http.PatchAsJsonAsync(
+        $"reservations/{id}/status", new { status });
     await PrintResponseAsync(response);
 }
 

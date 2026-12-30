@@ -150,6 +150,11 @@ app.MapPatch("/reservations/{id:guid}/status", async (
         return Results.NotFound(new { error = "Reservation not found." });
     }
 
+    if (string.IsNullOrWhiteSpace(request.Status))
+    {
+        return Results.BadRequest(new { error = "Status is required." });
+    }
+
     var nextStatus = request.Status.Trim();
     var allowed = (reservation.Status, nextStatus) switch
     {
